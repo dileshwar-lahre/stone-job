@@ -1,47 +1,114 @@
 "use client";
-import { useState } from "react";
-import { Phone, MessageSquare, Check, X, RotateCcw, Calendar, Clock, Inbox } from "lucide-react";
-
-// Mock Data Structure
-const initialLeads = [
-  { id: 1, name: "Balaji Builders Bilaspur", phone: "9827154321", date: "2026-06-10", status: "New", callbackTime: null },
-  { id: 2, name: "Delta Gym Sector-2", phone: "7000213456", date: "2026-06-15", status: "New", callbackTime: null },
-  { id: 3, name: "Elite Interior Design", phone: "9131456789", date: "2026-06-20", status: "Pending", callbackTime: "3:30 PM Call Back" },
-  { id: 4, name: "Karan Car Care", phone: "8827345612", date: "2026-06-22", status: "Closed", callbackTime: null },
-  { id: 5, name: "Sharma Electricals", phone: "7771234567", date: "2026-06-25", status: "Dropped", callbackTime: null },
-];
+import { useState, useEffect } from "react";
+import HackerSyncOverlay from "./components/HackerSyncOverlay";
+import { Phone, MessageSquare, Check, X, RotateCcw, Calendar, Clock, Inbox, RefreshCw } from "lucide-react";
 
 export default function Home() {
-  const [leads, setLeads] = useState(initialLeads);
+  const [leads, setLeads] = useState([]);
+  const [showHackerOverlay, setShowHackerOverlay] = useState(true);
 
-  // Status badalne ka logic
-  const handleStatusChange = (id, newStatus) => {
-    setLeads(leads.map(lead => lead.id === id ? { ...lead, status: newStatus } : lead));
-  };
+  // Fetch Database Leads
+  const fetchRealLeads = async () => {
+    try {
+      const res = await fetch("/api/meta");
+      const result = await res.json();
 
-  // Callback Time update karne ke liye
-  const setCallbackTime = (id, timeText) => {
-    setLeads(leads.map(lead => {
-      if (lead.id === id) {
-        return { 
-          ...lead, 
-          callbackTime: timeText || null,
-          status: timeText.trim() !== "" ? "Pending" : "New"
-        };
+      if (result.success && Array.isArray(result.data)) {
+        const seenPhones = new Set();
+        const uniqueLeads = [];
+
+        for (const item of result.data) {
+          if (item.phone && !seenPhones.has(item.phone)) {
+            seenPhones.add(item.phone);
+            uniqueLeads.push({
+              id: item._id,
+              name: item.businessName || "Verified Business",
+              phone: item.phone,
+              date: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "2026-08-02",
+              status: item.status || "New",
+              callbackTime: item.callbackTime || null,
+              category: item.category || "General",
+              city: item.city || "Bilaspur"
+            });
+          }
+        }
+        setLeads(uniqueLeads);
       }
-      return lead;
-    }));
+    } catch (error) {
+      console.error("Failed to fetch MongoDB leads:", error);
+    }
   };
 
-  const triggerWhatsAppAPI = (phone) => {
-    window.open(`https://wa.me/91${phone}?text=Hello%20from%20STONENOX`, '_blank');
+  useEffect(() => {
+    // Daily sync check via localStorage
+    const lastSyncDate = localStorage.getItem("stonenox_last_sync");
+    const today = new Date().toDateString();
+
+    if (lastSyncDate === today) {
+      setShowHackerOverlay(false);
+      fetchRealLeads();
+    }
+  }, []);
+
+  const handleHackerSyncComplete = () => {
+    localStorage.setItem("stonenox_last_sync", new Date().toDateString());
+    setShowHackerOverlay(false);
+    fetchRealLeads();
+  };
+
+  const handleStatusChange = async (id, newStatus) => {
+    setLeads(leads.map(lead => lead.id === id ? { ...lead, status: newStatus } : lead));
+    const targetLead = leads.find(l => l.id === id);
+    if (!targetLead) return;
+
+    try {
+      await fetch("/api/meta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: targetLead.phone,
+          status: newStatus,
+          businessName: targetLead.name
+        })
+      });
+    } catch (err) {}
+  };
+
+  const setCallbackTime = async (id, timeText) => {
+    const newStatus = timeText.trim() !== "" ? "Pending" : "New";
+    setLeads(leads.map(lead => lead.id === id ? { ...lead, callbackTime: timeText || null, status: newStatus } : lead));
+
+    const targetLead = leads.find(l => l.id === id);
+    if (!targetLead) return;
+
+    try {
+      await fetch("/api/meta", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: targetLead.phone,
+          callbackTime: timeText || null,
+          status: newStatus
+        })
+      });
+    } catch (err) {}
+  };
+
+  const triggerWhatsAppAPI = (phone, businessName) => {
+    const cleanNumber = phone.replace(/[^0-9]/g, '');
+    const message = encodeURIComponent(`Hello ${businessName}, we saw your active ad on Facebook. We build web applications for businesses in Chhattisgarh. Can we share our portfolio?`);
+    window.open(`https://wa.me/91${cleanNumber}?text=${message}`, '_blank');
   };
 
   return (
-    // Pure Black BG, Margin Top for desktop (md:mt-12) to stay clear of navbar
     <div className="w-full max-w-md mx-auto px-4 mt-4 md:mt-12 mb-12 min-h-screen bg-black text-slate-100 antialiased selection:bg-cyan-500/30">
       
-      {/* 🚀 STONENOX Rocket Branding Header */}
+      {/* Hacker Terminal Overlay */}
+      {showHackerOverlay && (
+        <HackerSyncOverlay onComplete={handleHackerSyncComplete} />
+      )}
+
+      {/* Header */}
       <div className="mb-6 flex items-center justify-between border-b border-white/5 pb-4">
         <div>
           <h1 className="text-xl font-black tracking-wider bg-gradient-to-r from-white via-slate-200 to-slate-500 bg-clip-text text-transparent uppercase">
@@ -49,16 +116,25 @@ export default function Home() {
           </h1>
           <p className="text-[10px] text-cyan-400 font-bold tracking-widest uppercase">Lead Funnel Engine v2.0</p>
         </div>
-        <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
+        <div className="flex items-center gap-2">
+          <button 
+            onClick={() => { setShowHackerOverlay(true); }}
+            className="p-2 bg-white/5 hover:bg-white/10 rounded-xl text-slate-400 border border-white/10 active:scale-95 transition-all"
+            title="Force Re-Sync"
+          >
+            <RefreshCw size={12} />
+          </button>
+          <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
+        </div>
       </div>
 
-      {/* 📦 All Leads Container - Showing all data cleanly together */}
+      {/* Clean Cards View */}
       <div className="space-y-3.5">
         {leads.length === 0 ? (
           <div className="py-16 text-center border border-dashed border-white/5 rounded-2xl bg-white/[0.01] flex flex-col items-center justify-center gap-3">
             <Inbox className="w-8 h-8 text-slate-600 stroke-[1.5]" />
             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-              Bhai abhi koi data nahi hai!
+              Bhai abhi database me koi lead nahi hai!
             </p>
           </div>
         ) : (
@@ -72,10 +148,6 @@ export default function Home() {
                 "border-white/[0.07] hover:border-white/20"
               }`}
             >
-              {/* Subtle design gradient inside cards */}
-              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-white/[0.01] to-transparent rounded-bl-full pointer-events-none" />
-
-              {/* Card Header */}
               <div className="flex justify-between items-start gap-3 mb-3 relative z-10">
                 <div>
                   <h3 className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors tracking-wide">
@@ -84,10 +156,11 @@ export default function Home() {
                   <div className="flex items-center gap-1.5 mt-1 text-[10px] text-slate-500 font-medium">
                     <Calendar size={10} />
                     <span>{lead.date}</span>
+                    <span>•</span>
+                    <span className="text-cyan-400/80 font-semibold">{lead.city}</span>
                   </div>
                 </div>
                 
-                {/* Dynamic Status Badges */}
                 <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                   lead.status === "New" ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20" :
                   lead.status === "Pending" ? "bg-amber-500/10 text-amber-400 border-amber-500/20 animate-pulse" :
@@ -98,7 +171,6 @@ export default function Home() {
                 </span>
               </div>
 
-              {/* 🕒 Callback Time Logger Input */}
               {(lead.status === "New" || lead.status === "Pending") && (
                 <div className="mb-4 relative z-10">
                   <div className="relative flex items-center">
@@ -114,28 +186,24 @@ export default function Home() {
                 </div>
               )}
 
-              {/* 🛠️ Action Controls Container */}
               <div className="flex items-center justify-between pt-3 border-t border-white/5 relative z-10">
-                
-                {/* Communication Channels */}
                 <div className="flex gap-2">
                   <a
-                    href={`tel:${lead.phone}`}
+                    href={`tel:+91${lead.phone}`}
                     className="w-9 h-9 flex items-center justify-center bg-cyan-500 text-slate-950 rounded-xl hover:bg-cyan-400 active:scale-95 transition-all shadow-[0_4px_12px_rgba(6,182,212,0.15)]"
-                    title="Call Now"
+                    title="Call Business"
                   >
                     <Phone size={14} strokeWidth={2.5} />
                   </a>
                   <button
-                    onClick={() => triggerWhatsAppAPI(lead.phone)}
+                    onClick={() => triggerWhatsAppAPI(lead.phone, lead.name)}
                     className="w-9 h-9 flex items-center justify-center bg-[#25D366]/10 text-[#25D366] border border-[#25D366]/20 rounded-xl hover:bg-[#25D366]/20 active:scale-95 transition-all"
-                    title="WhatsApp Sync"
+                    title="WhatsApp Business"
                   >
                     <MessageSquare size={14} strokeWidth={2.5} />
                   </button>
                 </div>
 
-                {/* Funnel Status Switch Actions */}
                 <div className="flex gap-1.5">
                   {lead.status !== "Closed" && (
                     <button
@@ -165,8 +233,8 @@ export default function Home() {
                     </button>
                   )}
                 </div>
-
               </div>
+
             </div>
           ))
         )}
