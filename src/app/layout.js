@@ -2,7 +2,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
-// 🔥 Seedha direct relative path se import kiya kalesh khatam!
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,17 +23,16 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased bg-slate-950`}
+      suppressHydrationWarning={true}
     >
-      <body className="min-h-full flex flex-col text-white selection:bg-cyan-500 selection:text-black">
-        {/* 👑 Top Global Navbar */}
+      <body 
+        className="min-h-full flex flex-col text-white selection:bg-cyan-500 selection:text-black"
+        suppressHydrationWarning={true}
+      >
         <Navbar/>
-
-        {/* ⚡ Har page ka data yahan load hoga */}
         <main className="flex-1">
           {children}
         </main>
-
-        {/* 📱 Bottom Global Floating Menu */}
         <Footer/>
       </body>
     </html>
