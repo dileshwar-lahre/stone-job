@@ -27,7 +27,7 @@ LOCATIONS = [
 ]
 
 CATEGORIES = [
-    "Real Estate", "Interior Designer", "Solar", "Jewellers", 
+    "Doctor", "Interior Designer", "Builder", "Jewellers", 
     "Car Showroom", "Builder", "Coaching", "Furniture", 
     "IT Services", "Architect", "CA Chartered Accountant", "Doctor"
 ]

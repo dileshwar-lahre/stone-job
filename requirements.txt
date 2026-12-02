@@ -1,0 +1,7 @@
+pymongo
+python-dotenv
+requests
+
+https://app.invokeiq.com/accounts = support@stonenox.com,main@stonenox.com,hello@stonenox.com
+https://mailwarmuppro.com/ = contact@healthywingswellness.com
+

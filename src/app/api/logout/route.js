@@ -5,5 +5,5 @@ export async function POST() {
   const cookieStore = await cookies();
   cookieStore.delete("stonenox_matrix_session");
 
-  return NextResponse.json({ success: true, message: "SESSION TERMINATED" });
+  return NextResponse.json({ success: true });
 }
