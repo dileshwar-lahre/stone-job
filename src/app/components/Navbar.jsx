@@ -4,20 +4,28 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
+import {
+  LayoutDashboard,
+  Send,
+  Upload,
+  MessageSquareReply,
   BarChart2,
   HelpCircle,
   Skull, // Clean Glowing Khopdi
-  ChevronRight, 
+  ChevronRight,
   Bell,
   X,
   Info,
   LogOut,
   UserCheck,
-  User
+  User,
 } from "lucide-react";
 
 const navMenuLinks = [
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Send", href: "/dashboard/send", icon: Send },
+  { name: "Upload", href: "/dashboard/upload", icon: Upload },
+  { name: "Reply", href: "/dashboard/reply", icon: MessageSquareReply },
   { name: "Profile", href: "/profile", icon: User },
   { name: "Analytics", href: "/analytics", icon: BarChart2 },
 ];
@@ -28,14 +36,18 @@ const mobileMenuVariants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.04 }
+    transition: {
+      duration: 0.35,
+      ease: [0.16, 1, 0.3, 1],
+      staggerChildren: 0.04,
+    },
   },
-  exit: { opacity: 0, scale: 0.98, y: 10 }
+  exit: { opacity: 0, scale: 0.98, y: 10 },
 };
 
 const itemVariants = {
   initial: { opacity: 0, x: -10 },
-  animate: { opacity: 1, x: 0 }
+  animate: { opacity: 1, x: 0 },
 };
 
 export default function Navbar() {
@@ -74,13 +86,12 @@ export default function Navbar() {
     <>
       <header className="fixed top-0 left-0 z-50 w-full border-b border-white/5 bg-black max-sm:px-5 max-sm:py-4 px-6 py-4 font-mono">
         <div className="relative mx-auto flex max-w-md items-center justify-between">
-
           {/* Logo */}
           <Link href="/" className="relative z-50 flex items-center h-10 w-32">
             <img
               src="/images/Tex.png"
               alt="Stonenox Logo"
-              className="absolute left-0 w-[120px] max-w-none object-contain" 
+              className="absolute left-0 w-[120px] max-w-none object-contain"
             />
           </Link>
 
@@ -98,10 +109,16 @@ export default function Navbar() {
             >
               {isLoggedIn ? (
                 <div className="relative flex items-center justify-center text-cyan-400">
-                  <Skull size={24} className="animate-pulse drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+                  <Skull
+                    size={24}
+                    className="animate-pulse drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]"
+                  />
                 </div>
               ) : (
-                <HelpCircle size={22} className="text-gray-400 hover:text-red-500 transition-colors" />
+                <HelpCircle
+                  size={22}
+                  className="text-gray-400 hover:text-red-500 transition-colors"
+                />
               )}
             </button>
 
@@ -113,10 +130,19 @@ export default function Navbar() {
               }}
               className="relative flex h-10 w-10 items-center justify-center outline-none active:scale-90 transition-transform"
             >
-              <Bell size={22} className={notiOpen ? (isLoggedIn ? "text-cyan-400" : "text-red-500") : "text-white"} />
-              <span className={`absolute top-2 right-2 h-2 w-2 rounded-full ${
-                isLoggedIn ? "bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]" : "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]"
-              }`} />
+              <Bell
+                size={22}
+                className={
+                  notiOpen ? (isLoggedIn ? "text-cyan-400" : "text-red-500") : "text-white"
+                }
+              />
+              <span
+                className={`absolute top-2 right-2 h-2 w-2 rounded-full ${
+                  isLoggedIn
+                    ? "bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]"
+                    : "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]"
+                }`}
+              />
             </button>
 
             {/* Menu */}
@@ -128,13 +154,24 @@ export default function Navbar() {
               className="relative z-50 flex h-10 w-10 flex-col items-center justify-center outline-none active:scale-90 transition-all"
             >
               <div className="flex flex-col items-end gap-[5px]">
-                <span className={`block h-[2px] bg-white transition-all duration-300 ease-out rounded-full ${open ? "w-5 translate-y-[7px] rotate-45" : "w-5"}`} />
-                <span className={`block h-[2px] transition-all duration-300 ease-out rounded-full ${isLoggedIn ? "bg-cyan-400" : "bg-red-500"} ${open ? "w-0 opacity-0" : "w-3.5"}`} />
-                <span className={`block h-[2px] bg-white transition-all duration-300 ease-out rounded-full ${open ? "w-5 -translate-y-[7px] -rotate-45" : "w-4"}`} />
+                <span
+                  className={`block h-[2px] bg-white transition-all duration-300 ease-out rounded-full ${
+                    open ? "w-5 translate-y-[7px] rotate-45" : "w-5"
+                  }`}
+                />
+                <span
+                  className={`block h-[2px] transition-all duration-300 ease-out rounded-full ${
+                    isLoggedIn ? "bg-cyan-400" : "bg-red-500"
+                  } ${open ? "w-0 opacity-0" : "w-3.5"}`}
+                />
+                <span
+                  className={`block h-[2px] bg-white transition-all duration-300 ease-out rounded-full ${
+                    open ? "w-5 -translate-y-[7px] -rotate-45" : "w-4"
+                  }`}
+                />
               </div>
             </button>
           </div>
-
         </div>
       </header>
 
@@ -146,30 +183,43 @@ export default function Navbar() {
             initial="initial"
             animate="animate"
             exit="exit"
-            className="fixed inset-0 z-40 bg-black pt-24 px-5 pb-6 flex flex-col justify-between font-mono"
+            className="fixed inset-0 z-40 bg-black pt-24 px-5 pb-6 flex flex-col justify-between font-mono overflow-y-auto"
           >
             <div className="flex flex-col gap-2.5 mt-2">
               <div className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 pl-2 mb-1">
                 Workspace Nav
               </div>
-              
-              {navMenuLinks.map((link) => (
-                <motion.div variants={itemVariants} key={link.name}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between p-3.5 rounded-xl border border-white/[0.04] bg-white/[0.02] text-gray-300 active:bg-white/[0.05]"
-                  >
-                    <span className="text-[14px] font-medium tracking-wide flex items-center gap-3.5">
-                      <div className={`p-1.5 rounded-lg bg-white/5 ${isLoggedIn ? "text-cyan-400" : "text-red-500"}`}>
-                        <link.icon size={16} />
-                      </div>
-                      {link.name}
-                    </span>
-                    <ChevronRight size={14} className="text-gray-600" />
-                  </Link>
-                </motion.div>
-              ))}
+
+              {navMenuLinks.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                  <motion.div variants={itemVariants} key={link.name}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className={`flex items-center justify-between p-3.5 rounded-xl border transition-colors ${
+                        isActive
+                          ? isLoggedIn
+                            ? "border-cyan-500/40 bg-cyan-500/10 text-white"
+                            : "border-red-500/40 bg-red-500/10 text-white"
+                          : "border-white/[0.04] bg-white/[0.02] text-gray-300 active:bg-white/[0.05]"
+                      }`}
+                    >
+                      <span className="text-[14px] font-medium tracking-wide flex items-center gap-3.5">
+                        <div
+                          className={`p-1.5 rounded-lg bg-white/5 ${
+                            isLoggedIn ? "text-cyan-400" : "text-red-500"
+                          }`}
+                        >
+                          <link.icon size={16} />
+                        </div>
+                        {link.name}
+                      </span>
+                      <ChevronRight size={14} className="text-gray-600" />
+                    </Link>
+                  </motion.div>
+                );
+              })}
 
               <motion.div variants={itemVariants} className="mt-4">
                 {isLoggedIn ? (
@@ -211,20 +261,39 @@ export default function Navbar() {
           >
             <div className="flex items-center justify-between border-b border-white/[0.05] pb-2.5 mb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <Bell size={16} className={isLoggedIn ? "text-cyan-400" : "text-red-500"} /> Pipeline Broadcast
+                <Bell
+                  size={16}
+                  className={isLoggedIn ? "text-cyan-400" : "text-red-500"}
+                />{" "}
+                Pipeline Broadcast
               </div>
-              <button onClick={() => setNotiOpen(false)} className="p-1 rounded-md bg-white/5 text-gray-400">
+              <button
+                onClick={() => setNotiOpen(false)}
+                className="p-1 rounded-md bg-white/5 text-gray-400"
+              >
                 <X size={14} />
               </button>
             </div>
 
-            <div className={`relative flex gap-3 p-3.5 rounded-xl border ${
-              isLoggedIn ? "bg-cyan-950/20 border-cyan-900/40" : "bg-red-950/20 border-red-900/30"
-            }`}>
-              <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${isLoggedIn ? "bg-cyan-400" : "bg-red-600"}`} />
-              <div className={`p-1.5 h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                isLoggedIn ? "bg-cyan-950/50 text-cyan-400" : "bg-red-950/50 text-red-500"
-              }`}>
+            <div
+              className={`relative flex gap-3 p-3.5 rounded-xl border ${
+                isLoggedIn
+                  ? "bg-cyan-950/20 border-cyan-900/40"
+                  : "bg-red-950/20 border-red-900/30"
+              }`}
+            >
+              <div
+                className={`absolute left-0 top-0 bottom-0 w-[3px] ${
+                  isLoggedIn ? "bg-cyan-400" : "bg-red-600"
+                }`}
+              />
+              <div
+                className={`p-1.5 h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isLoggedIn
+                    ? "bg-cyan-950/50 text-cyan-400"
+                    : "bg-red-950/50 text-red-500"
+                }`}
+              >
                 <Info size={14} />
               </div>
 
@@ -233,14 +302,18 @@ export default function Navbar() {
                   <span className="text-[13px] font-black text-white">
                     {isLoggedIn ? "Status: Root System Active" : "Status: Restricted"}
                   </span>
-                  <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
-                    isLoggedIn ? "text-cyan-400 bg-cyan-950/50" : "text-red-500 bg-red-950/40"
-                  }`}>
+                  <span
+                    className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
+                      isLoggedIn
+                        ? "text-cyan-400 bg-cyan-950/50"
+                        : "text-red-500 bg-red-950/40"
+                    }`}
+                  >
                     {isLoggedIn ? "ACTIVE" : "LOCKED"}
                   </span>
                 </div>
                 <p className="text-[12px] text-gray-400 font-medium">
-                  {isLoggedIn 
+                  {isLoggedIn
                     ? "Welcome Root Administrator. All system metrics and calling pipelines are synced in Blue mode."
                     : "System locked. Please complete Root authentication to access workspace metrics."}
                 </p>
