@@ -1,4 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# See https://github.com for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Ignore all Python, text files & scraped leads JSON files
+*.py
+*.txt
+**/used_queries.json
+**/has_website_leads.json
+**/all_leads.json
+**/no_website_leads.json
+**/marketing.json

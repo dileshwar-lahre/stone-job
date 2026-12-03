@@ -1,7 +1,7 @@
 import React from 'react';
-import dbConnect from '@/lib/db';
+import dbConnect from '@/lib/mongodb';
 import GmailLead from '@/models/gmail';
-import Navbar from '@/components/Navbar';
+import Navbar from '@/app/components/Navbar';
 
 export const revalidate = 0;
 
