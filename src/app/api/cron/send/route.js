@@ -109,7 +109,7 @@ export async function GET(req) {
 
   try {
     const transporter = nodemailer.createTransport({
-      host: '://hostinger.com',
+      host: 'smtp.hostinger.com',
       port: 465,
       secure: true,
       auth: { user: box.email, pass: box.password }
